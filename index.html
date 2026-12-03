@@ -3112,10 +3112,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGiapponeResults
                             <a href="#" target="_blank" class="driver-twitch-link"><i class="fab fa-twitch"></i></a>
                         </div>
                     </div>
-                    <div class="driver-card" style="border: 2px solid #041e42 !important;">
-                        <div class="driver-image-box"><div role="img" aria-label="Sedile vacante" style="height:100%;min-height:170px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#b8c0cc;background:linear-gradient(145deg,#18202d,#080b11);font-weight:800;letter-spacing:1px;text-align:center;padding:12px;box-sizing:border-box"><span style="font-size:54px;line-height:1">♧</span><span>SEDILE VACANTE</span></div></div>
-                        <div class="driver-card-info"><div class="driver-info-left"><div class="driver-card-name">SEDILE VACANTE</div><div class="driver-card-status">Posto disponibile</div></div><a href="#" target="_blank" class="driver-twitch-link"><i class="fab fa-twitch"></i></a></div>
-                    </div>
+                    <div class="driver-card" style="border:2px solid #041e42 !important;"><div class="driver-image-box"><div role="img" aria-label="Foto non disponibile" style="min-height:170px;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#18202d,#080b11);color:#b8c0cc;font-size:54px"><i class="fas fa-user"></i></div></div><div class="driver-card-info"><div class="driver-info-left"><div class="driver-card-name">DOMYDEVILS_97</div><div class="driver-card-status">Pilota Titolare</div></div></div></div>
                 </div>
             </div>
 
@@ -3174,6 +3171,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGiapponeResults
                 </div>
             </div>
 
+            <div class="team-block"><div class="team-block-title">Wild Card — Riserve ufficiali</div><p style="padding:8px 0;color:#b8c0cc">Piloti disponibili su convocazione, senza scuderia fissa.</p><div class="drivers-subgrid"><div class="driver-card" style="border:2px solid #888 !important;"><div class="driver-image-box"><div role="img" aria-label="Foto non disponibile" style="min-height:170px;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#18202d,#080b11);color:#b8c0cc;font-size:54px"><i class="fas fa-user"></i></div></div><div class="driver-card-info"><div class="driver-info-left"><div class="driver-card-name">TOMMI950</div><div class="driver-card-status">Wild Card</div></div></div></div><div class="driver-card" style="border:2px solid #888 !important;"><div class="driver-image-box"><div role="img" aria-label="Foto non disponibile" style="min-height:170px;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#18202d,#080b11);color:#b8c0cc;font-size:54px"><i class="fas fa-user"></i></div></div><div class="driver-card-info"><div class="driver-info-left"><div class="driver-card-name">CAFFARE_91</div><div class="driver-card-status">Wild Card</div></div></div></div></div></div>
         </div>
     </section>
 
@@ -3786,7 +3784,7 @@ document.addEventListener('DOMContentLoaded', async function () {
         'CECCO67_SCAI':'Audi','DANIELE251191':'Audi','NXS_ODI':'Cadillac',
         'KEIDIKID2':'Cadillac','GRCC F1 VITTORIO':'Racing Bulls',
         'LILLUPAZZU':'Racing Bulls','CONDE785':'Alpine','PEPPEFLE_IRT':'Alpine',
-        'ICEANT16':'Williams','DAVIARCO1999':'Haas','BRA_FOSY89':'Haas'
+        'ICEANT16':'Williams','DOMYDEVILS_97':'Williams','TOMMI950':'','CAFFARE_91':'','DAVIARCO1999':'Haas','BRA_FOSY89':'Haas'
     };
     const aliases = {'CECCO':'CECCO67_SCAI','GRCCMENDOLIA29':'GIUMEND29',
         'GRCC-ICEANT16':'ICEANT16','BRA-FOSY89':'BRA_FOSY89',
@@ -3845,6 +3843,8 @@ document.addEventListener('DOMContentLoaded', async function () {
         return;
     }
     const drivers = new Map();
+    const teams = new Map();
+    const wildCards = new Set(["TOMMI950","CAFFARE_91"]);
     for (const result of results) {
         const name = normalize(result.pilota);
         if (!name || excluded.has(name)) continue;
@@ -3854,14 +3854,11 @@ document.addEventListener('DOMContentLoaded', async function () {
         if (!drivers.has(name)) drivers.set(name, {name, team, points:0});
         const driver = drivers.get(name);
         driver.points += points;
-        if (team) driver.team = team;
+        if (team) { driver.team = team; teams.set(team, (teams.get(team) || 0) + points); }
     }
+    for (const name of ["DOMYDEVILS_97","TOMMI950","CAFFARE_91"]) { if (!drivers.has(name)) drivers.set(name,{name,team:roster[name],points:0}); }
     const ranking = [...drivers.values()].sort((a,b) => b.points-a.points || a.name.localeCompare(b.name));
-    const teams = new Map();
-    ranking.forEach(driver => {
-        if (!driver.team) return;
-        teams.set(driver.team, (teams.get(driver.team) || 0) + driver.points);
-    });
+
     const teamRanking = [...teams.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
     const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     gpBody.replaceChildren();
@@ -3869,9 +3866,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         const pos = index+1, tr = document.createElement('tr');
         if (pos <= 3) tr.className = 'pos-'+pos;
         const logo = escapeHtml(getGRCCLogo(driver.team));
+        const teamCell = wildCards.has(driver.name) ? "Wild Card" : `<img src="${logo}" class="table-team-logo" alt="${escapeHtml(driver.team)}"> ${escapeHtml(driver.team)}`;
         tr.innerHTML = `<td><span class="podio-badge">${pos}</span></td>
             <td><a href="pilota.html?id=${encodeURIComponent(driver.name)}" style="color:#fff;text-decoration:none;font-weight:800">${escapeHtml(driver.name)}</a></td>
-            <td><img src="${logo}" class="table-team-logo" alt="${escapeHtml(driver.team)}"> ${escapeHtml(driver.team)}</td>
+            <td>${teamCell}</td>
             <td class="points-cell">${driver.points}</td>`;
         gpBody.appendChild(tr);
     });
@@ -4030,7 +4028,10 @@ else if (videoUrl) {
         "GRCC F1 VITTORIO": {team:"Visa Cash App RB", img:"img/GRCC F1 VITTORIO.jpeg"},
         "LILLUPAZZU": {team:"Visa Cash App RB", img:"img/LILLUPAZZU.png"},
         "ICEANT16": {team:"Williams Racing", img:"img/ICEANT16.jpeg"},
-        "TICXY13": {team:"Williams Racing", img:"img/TICXY13.png"}
+        "TICXY13": {team:"Williams Racing", img:"img/TICXY13.png"},
+        "DOMYDEVILS_97": {team:"Williams Racing", img:"img/logo.png"},
+        "TOMMI950": {team:"Wild Card", img:"img/logo.png"},
+        "CAFFARE_91": {team:"Wild Card", img:"img/logo.png"}
     };
 
     fetch(DOTD_SCRIPT_URL + "?action=dotd_all&_=" + Date.now(), {cache:"no-store"})
@@ -4061,7 +4062,7 @@ else if (videoUrl) {
             title.innerHTML = latest.vincitore + '<br><span class="dotd-public-driver">Driver of the Day</span>';
             meta.textContent =
                 "Round " + latest.round + " · " + latest.gp + " · " +
-                driver.team + " · " + latest.voti + " " +
+                (latest.team || driver.team) + " · " + latest.voti + " " +
                 (Number(latest.voti) === 1 ? "voto" : "voti");
             image.src = driver.img;
             image.alt = latest.vincitore;
