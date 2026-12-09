@@ -2408,6 +2408,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGiapponeResults
 </div></div>
 <script>function showJeddahResults(){document.getElementById('jeddahResultsModal').classList.add('open');document.body.style.overflow='hidden'}function closeJeddahResults(){const m=document.getElementById('jeddahResultsModal');if(m.classList.contains('open')){m.classList.remove('open');document.body.style.overflow=''}}document.addEventListener('keydown',e=>{if(e.key==='Escape')closeJeddahResults()});</script>
 <div id="miamiResultsModal" class="grcc-results-overlay" role="dialog" aria-modal="true" aria-labelledby="miamiResultsTitle" onclick="if(event.target===this)closeMiamiResults()"><div class="grcc-results-dialog" style="width:min(100%,760px)"><button class="grcc-results-close" onclick="closeMiamiResults()" aria-label="Chiudi">×</button><span class="grcc-results-tag">ROUND 6 · RISULTATI UFFICIALI</span><h2 id="miamiResultsTitle">GP MIAMI</h2><p>Miami · 27 novembre 2026</p><h3>PODIO UFFICIALE</h3><div class="grcc-results-line"><span>1°</span><b>RAO-783</b><span>Red Bull</span></div><div class="grcc-results-line"><span>2°</span><b>DAVIARCO1999</b><span>Haas</span></div><div class="grcc-results-line"><span>3°</span><b>CECCO67_SCAI</b><span>Audi</span></div><p class="grcc-results-note">Sprint: <b>DAVIARCO1999</b> · Pole: <b>CECCO67_SCAI</b> · Giro veloce: <b>SICKMIRKO</b> · Driver of the Day: <b>RAO-783</b></p></div></div><script>function showMiamiResults(){document.getElementById("miamiResultsModal").classList.add("open");document.body.style.overflow="hidden"}function closeMiamiResults(){const m=document.getElementById("miamiResultsModal");if(m.classList.contains("open")){m.classList.remove("open");document.body.style.overflow=""}}document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMiamiResults()});</script>
+<div id="canadaResultsModal" class="grcc-results-overlay" role="dialog" aria-modal="true" aria-labelledby="canadaResultsTitle" onclick="if(event.target===this)closeCanadaResults()"><div class="grcc-results-dialog" style="width:min(100%,760px)"><button class="grcc-results-close" onclick="closeCanadaResults()" aria-label="Chiudi">×</button><span class="grcc-results-tag">ROUND 7 · RISULTATI UFFICIALI</span><h2 id="canadaResultsTitle">GP CANADA</h2><p>Circuit Gilles Villeneuve · 4 dicembre 2026</p><h3>PODIO UFFICIALE</h3><div class="grcc-results-line"><span>1°</span><b>GIUMEND29</b><span>Aston Martin</span></div><div class="grcc-results-line"><span>2°</span><b>SICKMIRKO</b><span>Ferrari</span></div><div class="grcc-results-line"><span>3°</span><b>CECCO67_SCAI</b><span>Audi</span></div><p class="grcc-results-note">Sprint: <b>GIUMEND29</b> · Pole: <b>CECCO67_SCAI</b> · Giro veloce: <b>SICKMIRKO</b> · Driver of the Day: <b>GIUMEND29</b></p></div></div><script>function showCanadaResults(){document.getElementById("canadaResultsModal").classList.add("open");document.body.style.overflow="hidden"}function closeCanadaResults(){const m=document.getElementById("canadaResultsModal");if(m.classList.contains("open")){m.classList.remove("open");document.body.style.overflow=""}}document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCanadaResults()});</script>
 
 
 
@@ -2821,10 +2822,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGiapponeResults
 <section class="news-section">
 <h2 class="section-title">Ultime dal <span>Paddock</span></h2>
 <div class="news-grid">
+<article class="news-card"><div class="news-img-box"><img src="img/podi/canada-podio.webp" alt="GIUMEND29 domina in Canada!" loading="lazy"><span class="news-badge badge-official">RISULTATI · CANADA</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 9 Dicembre 2026</span><h3 class="news-card-title">GIUMEND29 domina in Canada!</h3><p class="news-card-desc">GIUMEND29 vince Sprint e GP davanti a SICKMIRKO e CECCO67_SCAI in gara.</p><a href="javascript:void(0)" onclick="openArticle(5)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
 <article class="news-card"><div class="news-img-box"><img src="img/podi/miami-podio.webp" alt="RAO-783 trionfa a Miami!" loading="lazy"><span class="news-badge badge-official">RISULTATI · MIAMI</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 2 Dicembre 2026</span><h3 class="news-card-title">RAO-783 trionfa a Miami!</h3><p class="news-card-desc">RAO-783 vince davanti a DAVIARCO1999 e CECCO67_SCAI.</p><a href="javascript:void(0)" onclick="openArticle(1)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
-<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="CECCO67_SCAI trionfa a Jeddah!" loading="lazy"><span class="news-badge badge-official">RISULTATI · JEDDAH</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 21 Novembre 2026</span><h3 class="news-card-title">CECCO67_SCAI trionfa a Jeddah!</h3><p class="news-card-desc">Vittoria davanti a DAVIARCO1999 e GIUMEND29 nel GP dell’Arabia Saudita.</p><a href="javascript:void(0)" onclick="openArticle(2)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
-<article class="news-card"><div class="news-img-box"><img src="img/commissari.png" alt="Campionato: tre piloti in 11 punti" loading="lazy"><span class="news-badge badge-official">CAMPIONATO</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 2 Dicembre 2026</span><h3 class="news-card-title">Campionato: tre piloti in 11 punti</h3><p class="news-card-desc">DAVIARCO1999 guida con 128 punti, davanti a CECCO67_SCAI e SICKMIRKO.</p><a href="javascript:void(0)" onclick="openArticle(3)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
-<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="Fanta GRCC: prossima sfida in Canada" loading="lazy"><span class="news-badge badge-official">FANTA GRCC</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 2 Dicembre 2026</span><h3 class="news-card-title">Fanta GRCC: prossima sfida in Canada</h3><p class="news-card-desc">Il prossimo appuntamento è il 4 dicembre a Montréal.</p><a href="javascript:void(0)" onclick="openArticle(4)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
+<article class="news-card"><div class="news-img-box"><img src="img/commissari.png" alt="Campionato: tre piloti in 4 punti" loading="lazy"><span class="news-badge badge-official">CAMPIONATO</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 9 Dicembre 2026</span><h3 class="news-card-title">Campionato: tre piloti in 4 punti</h3><p class="news-card-desc">DAVIARCO1999 guida con 147 punti, davanti a CECCO67_SCAI e SICKMIRKO.</p><a href="javascript:void(0)" onclick="openArticle(3)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
+<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="Fanta GRCC: prossima sfida a Monaco" loading="lazy"><span class="news-badge badge-official">FANTA GRCC</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 9 Dicembre 2026</span><h3 class="news-card-title">Fanta GRCC: prossima sfida a Monaco</h3><p class="news-card-desc">Il prossimo appuntamento è l’11 dicembre a Monte Carlo, alle 21:45.</p><a href="javascript:void(0)" onclick="openArticle(4)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
 </div></section>
     <section class="teams-section">
         <h2 class="section-title">Schieramento <span>Piloti & Scuderie</span></h2>
@@ -3731,18 +3732,25 @@ const articlesData = {
     "content": "<p><strong>CECCO67_SCAI</strong> conquista il GP dell’Arabia Saudita davanti a <strong>DAVIARCO1999</strong> e <strong>GIUMEND29</strong>.</p><p> Pole position di GIUMEND29 e giro veloce di CONDE785.</p>"
   },
   "3": {
-    "title": "Campionato: tre piloti in 11 punti",
+    "title": "Campionato: tre piloti in 4 punti",
     "badge": "CAMPIONATO",
     "badgeClass": "badge-official",
-    "date": "2 Dicembre 2026",
-    "content": "<p>DAVIARCO1999 guida con 128 punti, CECCO67_SCAI segue a 123 e SICKMIRKO a 117.</p><p>Tra i costruttori Ferrari guida con 159 punti, Haas segue a 143; Aston Martin e Audi sono a quota 123.</p>"
+    "date": "9 Dicembre 2026",
+    "content": "<p>DAVIARCO1999 guida con 147 punti, CECCO67_SCAI segue a 146 e SICKMIRKO a 143.</p><p>Tra i costruttori Ferrari guida con 190 punti, Aston Martin segue a 165, Haas a 162 e Audi a 146.</p>"
   },
   "4": {
-    "title": "Fanta GRCC: prossima sfida in Canada",
+    "title": "Fanta GRCC: prossima sfida a Monaco",
     "badge": "FANTA GRCC",
     "badgeClass": "badge-official",
-    "date": "2 Dicembre 2026",
-    "content": "<p>Prepara la tua squadra per il GP del Canada del 4 dicembre.</p><p><a href=\"https://fanta-grcc.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">Accedi a Fanta GRCC</a></p>"
+    "date": "9 Dicembre 2026",
+    "content": "<p>Prepara la tua squadra per il GP di Monaco dell’11 dicembre. Il mercato chiude alle 19:45.</p><p><a href=\"https://fanta-grcc.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">Accedi a Fanta GRCC</a></p>"
+  },
+  "5": {
+    "title": "GIUMEND29 domina in Canada!",
+    "badge": "RISULTATI · CANADA",
+    "badgeClass": "badge-official",
+    "date": "9 Dicembre 2026",
+    "content": "<p>GIUMEND29 conquista Sprint, GP e Driver of the Day. Sul podio della gara SICKMIRKO e CECCO67_SCAI.</p><p>Pole: CECCO67_SCAI. Giro veloce: SICKMIRKO.</p><img src=\"img/podi/canada-podio.webp\" alt=\"Podio Canada\" style=\"display:block;width:100%;max-width:360px;margin:16px auto;border-radius:10px\">"
   }
 };
 
@@ -4374,7 +4382,7 @@ document.addEventListener('DOMContentLoaded', function(){
 /* GRCC calendario: unica logica per stato e popup, aggiornata automaticamente. */
 (function(){
   const months={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
-  const popupByRound={1:'showAustraliaResults',2:'showCinaResults',3:'showGiapponeResults',4:'showBahrainResults',5:'showJeddahResults',6:'showMiamiResults'};
+  const popupByRound={1:'showAustraliaResults',2:'showCinaResults',3:'showGiapponeResults',4:'showBahrainResults',5:'showJeddahResults',6:'showMiamiResults',7:'showCanadaResults'};
   function timestamp(card){
     const date=card.querySelector('.race-date')?.textContent||'';
     const m=date.match(/(\d{1,2})\s+(\w+)\s+(\d{4})/i);
