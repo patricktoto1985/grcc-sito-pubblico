@@ -420,6 +420,59 @@
     }
 }
     </style>
+<script id="grcc-public-calendar">
+/* GRCC — calendario pubblico in ora italiana. Cache di pagina con fallback confermato 23/12/2026. */
+(function(){
+  const url='https://script.google.com/macros/s/AKfycbz30o3f7QkmijHWpQgwInJMIcIujmO_F070OwXhqbKnQidHdJC4iLa-rQZy0WzsN9buuA/exec';
+  const fallback=['2026-10-23','2026-10-30','2026-11-06','2026-11-13','2026-11-20','2026-11-27','2026-12-04','2026-12-29','2026-12-18','2027-01-08','2027-01-15','2027-01-22','2027-01-29','2027-02-05','2027-02-12','2027-02-19','2027-02-26','2027-03-05','2027-03-12','2027-03-26','2027-04-02','2027-04-09','2027-04-16','2027-04-23'];
+  let dates=fallback.slice(), pending=null;
+  const months=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  function get(round){return dates[Number(round)-1]??null;}
+  function start(date){
+    if(!date)return NaN;
+    const utc=new Date(date+'T21:45:00Z');
+    const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'}).format(utc));
+    return utc.getTime()-((hour-21+24)%24)*3600000;
+  }
+  function format(date){if(!date)return 'Da destinarsi';const [year,month,day]=date.split('-').map(Number);return day+' '+months[month-1]+' '+year;}
+  function weekday(date){return date?new Intl.DateTimeFormat('it-IT',{weekday:'long',timeZone:'Europe/Rome'}).format(new Date(date+'T12:00:00Z')):'';}
+  function next(now=Date.now()){
+    return dates.map((date,i)=>({round:i+1,date,time:start(date)})).filter(r=>r.date&&now<=r.time+10800000)
+      .sort((a,b)=>a.time-b.time||a.round-b.round)[0]||null;
+  }
+  function status(round,now=Date.now()){
+    const date=get(round);if(!date)return 'postponed';
+    const current=next(now);
+    if(current&&current.round===round)return 'next';
+    return now>start(date)+10800000?'completed':'future';
+  }
+  function completedCount(now=Date.now()){return dates.filter(d=>d&&now>start(d)+10800000).length;}
+  function apply(rounds){
+    if(!Array.isArray(rounds)||rounds.length!==24)throw Error('Calendario incompleto');
+    const updated=Array(24),seen=new Set();
+    for(const r of rounds){
+      if(!r||!Number.isInteger(r.round)||r.round<1||r.round>24||seen.has(r.round))throw Error('Round non valido');
+      if(r.date!==null&&(typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date))throw Error('Data non valida');
+      seen.add(r.round);updated[r.round-1]=r.date;
+    }
+    dates=updated;window.dispatchEvent(new Event('grcc-public-schedule'));return true;
+  }
+  function refresh(){
+    if(pending)return pending;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    pending=(async()=>{
+      try{const response=await fetch(url+'?action=schedule_list&_='+Date.now(),{cache:'no-store',signal:controller.signal});
+        if(!response.ok)throw Error('Calendario non disponibile');const data=await response.json();if(!data.success)throw Error('Calendario non disponibile');return apply(data.rounds);
+      }catch(e){return false;}finally{clearTimeout(timer);pending=null;}
+    })();
+    return pending;
+  }
+  window.GRCCPublicCalendar={get,start,format,weekday,next,status,completedCount,refresh,apply};
+  setInterval(refresh,60000);
+  window.addEventListener('focus',refresh);
+  refresh();
+})();
+</script>
 </head>
 
 <body>
@@ -662,6 +715,7 @@
         }
 
         function statusLabel(status) {
+            if(status==="postponed")return "GP rinviato";
             if (status === "completed") {
                 return "Gara disputata";
             }
@@ -713,6 +767,7 @@ function renderGpHero(race) {
 }
 
 function getHeroStatusText(status) {
+    if(status==="postponed")return "GP rinviato";
     if (status === "completed") {
         return "Gara disputata";
     }
@@ -934,6 +989,18 @@ function getGpHeroImage(round) {
         return;
     }
 
+    const cal=window.GRCCPublicCalendar;
+    await cal.refresh();
+    const date=cal.get(round);
+    race.date=date?cal.format(date)+' · Ore 21:45':'Da destinarsi';
+    race.status=cal.status(round);
+    if(round===8&&date==='2026-12-29'){
+        const note=String(race.notes||'');
+        const recovery='Il GP di Monaco è stato riprogrammato per martedì 29 dicembre alle 21:45. Termine conferme presenze: lunedì 28 dicembre alle 19:00.';
+        if(!note.trim()||/^\s*(?:<p>)?(?:nessuna comunicazione(?: disponibile)?[.!]?)(?:<\/p>)?\s*$/i.test(note))race.notes=recovery;
+        else if(/rinviat|da destinarsi/i.test(note))race.notes='<p>'+recovery+'</p><p><strong>Comunicazione precedente:</strong></p>'+note;
+        else if(race.status!=='completed')race.notes=note+'<p>'+recovery+'</p>';
+    }
     const highlightUrl =
         await loadHighlightForRound(round);
 

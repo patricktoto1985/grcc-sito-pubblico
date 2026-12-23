@@ -1034,6 +1034,59 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:600px){#grcc-fanta-promo{font-size:11px;gap:5px;padding:7px 37px 7px 8px}#grcc-fanta-promo a{padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){#grcc-fanta-promo{animation:none}}
 </style>
+<script id="grcc-public-calendar">
+/* GRCC — calendario pubblico in ora italiana. Cache di pagina con fallback confermato 23/12/2026. */
+(function(){
+  const url='https://script.google.com/macros/s/AKfycbz30o3f7QkmijHWpQgwInJMIcIujmO_F070OwXhqbKnQidHdJC4iLa-rQZy0WzsN9buuA/exec';
+  const fallback=['2026-10-23','2026-10-30','2026-11-06','2026-11-13','2026-11-20','2026-11-27','2026-12-04','2026-12-29','2026-12-18','2027-01-08','2027-01-15','2027-01-22','2027-01-29','2027-02-05','2027-02-12','2027-02-19','2027-02-26','2027-03-05','2027-03-12','2027-03-26','2027-04-02','2027-04-09','2027-04-16','2027-04-23'];
+  let dates=fallback.slice(), pending=null;
+  const months=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  function get(round){return dates[Number(round)-1]??null;}
+  function start(date){
+    if(!date)return NaN;
+    const utc=new Date(date+'T21:45:00Z');
+    const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'}).format(utc));
+    return utc.getTime()-((hour-21+24)%24)*3600000;
+  }
+  function format(date){if(!date)return 'Da destinarsi';const [year,month,day]=date.split('-').map(Number);return day+' '+months[month-1]+' '+year;}
+  function weekday(date){return date?new Intl.DateTimeFormat('it-IT',{weekday:'long',timeZone:'Europe/Rome'}).format(new Date(date+'T12:00:00Z')):'';}
+  function next(now=Date.now()){
+    return dates.map((date,i)=>({round:i+1,date,time:start(date)})).filter(r=>r.date&&now<=r.time+10800000)
+      .sort((a,b)=>a.time-b.time||a.round-b.round)[0]||null;
+  }
+  function status(round,now=Date.now()){
+    const date=get(round);if(!date)return 'postponed';
+    const current=next(now);
+    if(current&&current.round===round)return 'next';
+    return now>start(date)+10800000?'completed':'future';
+  }
+  function completedCount(now=Date.now()){return dates.filter(d=>d&&now>start(d)+10800000).length;}
+  function apply(rounds){
+    if(!Array.isArray(rounds)||rounds.length!==24)throw Error('Calendario incompleto');
+    const updated=Array(24),seen=new Set();
+    for(const r of rounds){
+      if(!r||!Number.isInteger(r.round)||r.round<1||r.round>24||seen.has(r.round))throw Error('Round non valido');
+      if(r.date!==null&&(typeof r.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||!Number.isFinite(Date.parse(r.date))||new Date(r.date).toISOString().slice(0,10)!==r.date))throw Error('Data non valida');
+      seen.add(r.round);updated[r.round-1]=r.date;
+    }
+    dates=updated;window.dispatchEvent(new Event('grcc-public-schedule'));return true;
+  }
+  function refresh(){
+    if(pending)return pending;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    pending=(async()=>{
+      try{const response=await fetch(url+'?action=schedule_list&_='+Date.now(),{cache:'no-store',signal:controller.signal});
+        if(!response.ok)throw Error('Calendario non disponibile');const data=await response.json();if(!data.success)throw Error('Calendario non disponibile');return apply(data.rounds);
+      }catch(e){return false;}finally{clearTimeout(timer);pending=null;}
+    })();
+    return pending;
+  }
+  window.GRCCPublicCalendar={get,start,format,weekday,next,status,completedCount,refresh,apply};
+  setInterval(refresh,60000);
+  window.addEventListener('focus',refresh);
+  refresh();
+})();
+</script>
 </head>
 <body>
 <div id="grcc-fanta-promo" role="region" aria-label="Promemoria Fanta GRCC"><span>🏎️ FANTA GRCC — Hai già fatto i tuoi pronostici? 🏆</span><a href="https://fanta-grcc.vercel.app/" target="_blank" rel="noopener noreferrer">GIOCA ORA →</a><button type="button" aria-label="Chiudi promemoria Fanta GRCC" onclick="this.parentElement.remove()">×</button></div>
@@ -1084,11 +1137,11 @@ html,body{max-width:100%;overflow-x:hidden}
             <div class="next-race-card" id="nextRaceCard">
                 <div>
                     <div class="next-race-kicker" id="nextRaceKicker"><i class="fas fa-stopwatch"></i> Next Race</div>
-                    <div class="next-race-round" id="nextRaceRound">ROUND 2</div>
-                    <h2 class="next-race-name" id="nextRaceName">GP DI CINA</h2>
-                    <div class="next-race-location" id="nextRaceLocation">SHANGHAI INTERNATIONAL CIRCUIT • CINA</div>
+                    <div class="next-race-round" id="nextRaceRound">ROUND 8</div>
+                    <h2 class="next-race-name" id="nextRaceName">GP DI MONACO</h2>
+                    <div class="next-race-location" id="nextRaceLocation">MONTE CARLO • MONACO</div>
                     <div class="next-race-meta">
-                        <i class="far fa-calendar-alt"></i><span id="nextRaceDate">30 Ottobre 2026</span>
+                        <i class="far fa-calendar-alt"></i><span id="nextRaceDate">29 Dicembre 2026</span>
                         &nbsp;•&nbsp; <strong>Ore 21:45</strong>
                     </div>
                 </div>
@@ -1102,7 +1155,7 @@ html,body{max-width:100%;overflow-x:hidden}
         </section>
 
 
-        <section class="rwc-section" id="race-weekend-center"><div class="rwc-card"><div class="rwc-top"><div><div class="rwc-kicker"><i class="fas fa-flag-checkered"></i> Race Weekend Center</div><h2 class="rwc-title" id="rwcTitle">ROUND 5 — GP ARABIA SAUDITA</h2><div class="rwc-meta">📅 <span id="rwcDate">20 Novembre 2026</span> &nbsp; 🏁 <span id="rwcCircuit">Jeddah</span></div></div><div class="rwc-status" id="rwc-status-label">Prossima gara</div></div><div class="rwc-results"><div class="rwc-result"><small>🥇 Vincitore</small><strong>Da disputare</strong></div><div class="rwc-result"><small>🥈 Secondo</small><strong>—</strong></div><div class="rwc-result"><small>🥉 Terzo</small><strong>—</strong></div><div class="rwc-result"><small>⚡ Giro veloce</small><strong>—</strong></div><div class="rwc-result"><small>🏆 Driver of the Day</small><strong>—</strong></div></div><div class="rwc-actions"><button class="rwc-btn primary" onclick="document.querySelector('.calendar-section')?.scrollIntoView({behavior:'smooth'})">Info GP</button><button class="rwc-btn" onclick="document.querySelector('.standings-section')?.scrollIntoView({behavior:'smooth'})">Classifica</button><button class="rwc-btn" onclick="document.querySelector('.highlights-section')?.scrollIntoView({behavior:'smooth'})">Highlights</button><button class="rwc-btn" onclick="document.querySelector('.live-stream-section')?.scrollIntoView({behavior:'smooth'})">Live</button></div></div></section>
+        <section class="rwc-section" id="race-weekend-center"><div class="rwc-card"><div class="rwc-top"><div><div class="rwc-kicker"><i class="fas fa-flag-checkered"></i> Race Weekend Center</div><h2 class="rwc-title" id="rwcTitle">ROUND 8 — GP DI MONACO</h2><div class="rwc-meta">📅 <span id="rwcDate">29 Dicembre 2026</span> &nbsp; 🏁 <span id="rwcCircuit">Monte Carlo</span></div></div><div class="rwc-status" id="rwc-status-label">Prossima gara</div></div><div class="rwc-results"><div class="rwc-result"><small>🥇 Vincitore</small><strong>Da disputare</strong></div><div class="rwc-result"><small>🥈 Secondo</small><strong>—</strong></div><div class="rwc-result"><small>🥉 Terzo</small><strong>—</strong></div><div class="rwc-result"><small>⚡ Giro veloce</small><strong>—</strong></div><div class="rwc-result"><small>🏆 Driver of the Day</small><strong>—</strong></div></div><div class="rwc-actions"><button class="rwc-btn primary" onclick="document.querySelector('.calendar-section')?.scrollIntoView({behavior:'smooth'})">Info GP</button><button class="rwc-btn" onclick="document.querySelector('.standings-section')?.scrollIntoView({behavior:'smooth'})">Classifica</button><button class="rwc-btn" onclick="document.querySelector('.highlights-section')?.scrollIntoView({behavior:'smooth'})">Highlights</button><button class="rwc-btn" onclick="document.querySelector('.live-stream-section')?.scrollIntoView({behavior:'smooth'})">Live</button></div></div></section>
         
 <section class="champ-stats-section">
   <h2 class="champ-stats-title">Numeri del <span>Campionato</span></h2>
@@ -1110,7 +1163,7 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="champ-stat"><span class="champ-stat-number">24</span><span class="champ-stat-label">Gran Premi</span></div>
     <div class="champ-stat"><span class="champ-stat-number" id="driversCountStat">--</span><span class="champ-stat-label">Piloti</span></div>
     <div class="champ-stat"><span class="champ-stat-number" id="teamsCountStat">--</span><span class="champ-stat-label">Scuderie</span></div>
-    <div class="champ-stat"><span class="champ-stat-number" id="completedRacesStat">0/24</span><span class="champ-stat-label">Gare disputate</span></div>
+    <div class="champ-stat"><span class="champ-stat-number" id="completedRacesStat">8/24</span><span class="champ-stat-label">Gare disputate</span></div>
   </div>
 </section>
 <div style="max-width:1200px;margin:-30px auto 55px;padding:0 20px;text-align:center"><a href="podi.html" style="display:inline-block;background:#ffb703;color:#0b0f19;padding:14px 24px;border-radius:12px;text-decoration:none;font-weight:900;letter-spacing:.5px">🏆 SCOPRI I PODI DELLA STAGIONE 2026/27 →</a></div>
@@ -2202,7 +2255,7 @@ html,body{max-width:100%;overflow-x:hidden}
                 La prossima diretta GRCC verrà aggiornata automaticamente in base al calendario ufficiale.
             </p>
             <div class="live-schedule">
-                <p><i class="fas fa-calendar-day"></i> <strong>Data:</strong> <span id="liveRaceDate">23 Ottobre 2026</span></p>
+                <p><i class="fas fa-calendar-day"></i> <strong>Data:</strong> <span id="liveRaceDate">29 Dicembre 2026</span></p>
                 <p><i class="fas fa-clock"></i> <strong>Orario ufficiale:</strong> Ore 21:45</p>
             </div>
             
@@ -2488,7 +2541,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGiapponeResults
             <div class="race-info">
                 <span class="race-round">Round 8</span>
                 <h3 class="race-name">GP Monaco - Monte Carlo</h3>
-                <p class="race-date"><i class="far fa-calendar-alt"></i> RINVIATO — Nuova data da destinarsi</p>
+                <p class="race-date"><i class="far fa-calendar-alt"></i> 29 Dicembre 2026 - Ore 21:45</p>
             </div>
         </div>
 
@@ -2824,8 +2877,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGiapponeResults
 <div class="news-grid">
 <article class="news-card"><div class="news-img-box"><img src="img/podi/canada-podio.webp" alt="GIUMEND29, weekend perfetto in Canada!" loading="lazy"><span class="news-badge badge-official">RISULTATI · CANADA</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 9 Dicembre 2026</span><h3 class="news-card-title">GIUMEND29, weekend perfetto in Canada!</h3><p class="news-card-desc">Sprint, Gran Premio e Driver of the Day: GIUMEND29 firma un weekend da 33 punti.</p><a href="javascript:void(0)" onclick="openArticle(5)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
 <article class="news-card"><div class="news-img-box"><img src="img/commissari.png" alt="Mondiale infuocato: tre piloti in 4 punti!" loading="lazy"><span class="news-badge badge-official">CAMPIONATO</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 9 Dicembre 2026</span><h3 class="news-card-title">Mondiale infuocato: tre piloti in 4 punti!</h3><p class="news-card-desc">DAVIARCO1999, CECCO67_SCAI e SICKMIRKO: la lotta al titolo entra nel vivo.</p><a href="javascript:void(0)" onclick="openArticle(3)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
-<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="GP di Monaco rinviato" loading="lazy"><span class="news-badge badge-official">COMUNICATO UFFICIALE</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 11 Dicembre 2026</span><h3 class="news-card-title">GP di Monaco rinviato</h3><p class="news-card-desc">Il Round 8 è rinviato. La nuova data sarà comunicata ufficialmente.</p><a href="javascript:void(0)" onclick="openArticle(6)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
-<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="Fanta GRCC: prepara la squadra per Monaco" loading="lazy"><span class="news-badge badge-official">FANTA GRCC</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 11 Dicembre 2026</span><h3 class="news-card-title">Fanta GRCC: prepara la squadra per Monaco</h3><p class="news-card-desc">Mercato e pronostici restano aperti fino alla nuova scadenza.</p><a href="javascript:void(0)" onclick="openArticle(4)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
+<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="GP di Monaco: recupero il 29 dicembre" loading="lazy"><span class="news-badge badge-official">COMUNICATO UFFICIALE</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 23 Dicembre 2026</span><h3 class="news-card-title">GP di Monaco: recupero il 29 dicembre</h3><p class="news-card-desc">Appuntamento martedì 29 dicembre alle 21:45. Presenze da confermare entro lunedì 28 dicembre alle 19:00.</p><a href="javascript:void(0)" onclick="openArticle(6)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
+<article class="news-card"><div class="news-img-box"><img src="img/resoconto.png" alt="Fanta GRCC: prepara la squadra per Monaco" loading="lazy"><span class="news-badge badge-official">FANTA GRCC</span></div><div class="news-content"><span class="news-date"><i class="far fa-calendar-alt"></i> 23 Dicembre 2026</span><h3 class="news-card-title">Fanta GRCC: prepara la squadra per Monaco</h3><p class="news-card-desc">Monaco torna in calendario: consulta Fanta GRCC per le aperture e le scadenze dei pronostici.</p><a href="javascript:void(0)" onclick="openArticle(4)" class="news-read-more">Leggi di più <i class="fas fa-arrow-right"></i></a></div></article>
 </div></section>
     <section class="teams-section">
         <h2 class="section-title">Schieramento <span>Piloti & Scuderie</span></h2>
@@ -3361,8 +3414,8 @@ const championshipRaces = [
         round: 8,
         country: "Monaco",
         circuit: "Monte Carlo",
-        date: "Da destinarsi",
-        status: "postponed",
+        date: "29 Dicembre 2026",
+        status: "next",
         winner: "Da disputare",
         left: 48.0,
         top: 43.5
@@ -3743,8 +3796,8 @@ const articlesData = {
     "title": "Fanta GRCC: prepara la squadra per Monaco",
     "badge": "FANTA GRCC",
     "badgeClass": "badge-official",
-    "date": "11 Dicembre 2026",
-    "content": "<p>Prepara la tua squadra, scegli il capitano e salva i pronostici in attesa della nuova data del GP. Il mercato e i pronostici restano aperti.</p><p><a href=\"https://fanta-grcc.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">Accedi a Fanta GRCC</a></p>"
+    "date": "23 Dicembre 2026",
+    "content": "<p>Il GP di Monaco è stato riprogrammato per il 29 dicembre. Consulta Fanta GRCC per verificare le aperture del mercato e le scadenze dei pronostici.</p><p><a href=\"https://fanta-grcc.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">Accedi a Fanta GRCC</a></p>"
   },
   "5": {
     "title": "GIUMEND29, weekend perfetto in Canada!",
@@ -3754,11 +3807,11 @@ const articlesData = {
     "content": "<p>Al Circuit Gilles Villeneuve, GIUMEND29 conquista Sprint e Gran Premio, raccogliendo 33 punti e il Driver of the Day. SICKMIRKO e CECCO67_SCAI completano il podio del GP.</p><p>CECCO67_SCAI conquista la pole position, mentre SICKMIRKO firma il giro veloce.</p><img src=\"img/podi/canada-podio.webp\" alt=\"Podio Canada\" style=\"display:block;width:100%;max-width:360px;margin:16px auto;border-radius:10px\">"
   },
   "6": {
-    "title": "GP di Monaco rinviato",
+    "title": "GP di Monaco: recupero il 29 dicembre",
     "badge": "COMUNICATO UFFICIALE",
     "badgeClass": "badge-official",
-    "date": "11 Dicembre 2026",
-    "content": "<p>Il GP di Monaco previsto per venerdì 11 dicembre è rinviato per il numero ridotto di partecipanti e l’indisponibilità del commentatore. La nuova data sarà comunicata ufficialmente.</p>"
+    "date": "23 Dicembre 2026",
+    "content": "<p>Il GP di Monaco, inizialmente previsto per l’11 dicembre, sarà recuperato <strong>martedì 29 dicembre 2026 alle ore 21:45</strong>. Il numero del round rimane 8.</p><p>Tutti i piloti dovranno confermare nuovamente la presenza entro <strong>lunedì 28 dicembre alle 19:00</strong>, tramite Race Control. Il GP d’Austria resta confermato per l’8 gennaio 2027.</p>"
   }
 };
 
@@ -4096,34 +4149,33 @@ else if (videoUrl) {
 /* --- NEXT RACE + LIVE INFO AUTOMATICI --- */
 (function(){
     const seasonSchedule = [
-        {round:1,  country:'Australia', circuit:'Albert Park', iso:'2026-10-23T21:45:00'},
-        {round:2,  country:'Cina', circuit:'Shanghai', iso:'2026-10-30T21:45:00'},
-        {round:3,  country:'Giappone', circuit:'Suzuka', iso:'2026-11-06T21:45:00'},
-        {round:4,  country:'Bahrain', circuit:'Sakhir', iso:'2026-11-13T21:45:00'},
-        {round:5,  country:'Arabia Saudita', circuit:'Jeddah', iso:'2026-11-20T21:45:00'},
-        {round:6,  country:'Stati Uniti', circuit:'Miami', iso:'2026-11-27T21:45:00'},
-        {round:7,  country:'Canada', circuit:'Montréal', iso:'2026-12-04T21:45:00'},
-        {round:8,  country:'Monaco', circuit:'Monte Carlo', iso:null, postponed:true},
-        {round:9,  country:'Spagna', circuit:'Barcellona', iso:'2026-12-18T21:45:00'},
-        {round:10, country:'Austria', circuit:'Red Bull Ring', iso:'2027-01-08T21:45:00'},
-        {round:11, country:'Gran Bretagna', circuit:'Silverstone', iso:'2027-01-15T21:45:00'},
-        {round:12, country:'Belgio', circuit:'Spa-Francorchamps', iso:'2027-01-22T21:45:00'},
-        {round:13, country:'Ungheria', circuit:'Hungaroring', iso:'2027-01-29T21:45:00'},
-        {round:14, country:'Olanda', circuit:'Zandvoort', iso:'2027-02-05T21:45:00'},
-        {round:15, country:'Italia', circuit:'Monza', iso:'2027-02-12T21:45:00'},
-        {round:16, country:'Spagna', circuit:'Madring', iso:'2027-02-19T21:45:00'},
-        {round:17, country:'Azerbaijan', circuit:'Baku', iso:'2027-02-26T21:45:00'},
-        {round:18, country:'Singapore', circuit:'Marina Bay', iso:'2027-03-05T21:45:00'},
-        {round:19, country:'Stati Uniti', circuit:'Austin', iso:'2027-03-12T21:45:00'},
-        {round:20, country:'Messico', circuit:'Hermanos Rodriguez', iso:'2027-03-26T21:45:00'},
-        {round:21, country:'Brasile', circuit:'São Paulo', iso:'2027-04-02T21:45:00'},
-        {round:22, country:'Las Vegas', circuit:'Las Vegas', iso:'2027-04-09T21:45:00'},
-        {round:23, country:'Qatar', circuit:'Lusail', iso:'2027-04-16T21:45:00'},
-        {round:24, country:'Abu Dhabi', circuit:'Yas Marina', iso:'2027-04-23T21:45:00'}
+        {round:1,  country:'Australia', circuit:'Albert Park'},
+        {round:2,  country:'Cina', circuit:'Shanghai'},
+        {round:3,  country:'Giappone', circuit:'Suzuka'},
+        {round:4,  country:'Bahrain', circuit:'Sakhir'},
+        {round:5,  country:'Arabia Saudita', circuit:'Jeddah'},
+        {round:6,  country:'Stati Uniti', circuit:'Miami'},
+        {round:7,  country:'Canada', circuit:'Montréal'},
+        {round:8,  country:'Monaco', circuit:'Monte Carlo'},
+        {round:9,  country:'Spagna', circuit:'Barcellona'},
+        {round:10, country:'Austria', circuit:'Red Bull Ring'},
+        {round:11, country:'Gran Bretagna', circuit:'Silverstone'},
+        {round:12, country:'Belgio', circuit:'Spa-Francorchamps'},
+        {round:13, country:'Ungheria', circuit:'Hungaroring'},
+        {round:14, country:'Olanda', circuit:'Zandvoort'},
+        {round:15, country:'Italia', circuit:'Monza'},
+        {round:16, country:'Spagna', circuit:'Madring'},
+        {round:17, country:'Azerbaijan', circuit:'Baku'},
+        {round:18, country:'Singapore', circuit:'Marina Bay'},
+        {round:19, country:'Stati Uniti', circuit:'Austin'},
+        {round:20, country:'Messico', circuit:'Hermanos Rodriguez'},
+        {round:21, country:'Brasile', circuit:'São Paulo'},
+        {round:22, country:'Las Vegas', circuit:'Las Vegas'},
+        {round:23, country:'Qatar', circuit:'Lusail'},
+        {round:24, country:'Abu Dhabi', circuit:'Yas Marina'}
     ];
 
-    const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
-    function prettyDate(d){ return `${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`; }
+    const cal=window.GRCCPublicCalendar;
 
     function gpTitle(country){
         const special = {
@@ -4134,21 +4186,17 @@ else if (videoUrl) {
             'Olanda': "GP D'OLANDA",
             'Azerbaijan': "GP D'AZERBAIJAN",
             'Abu Dhabi': "GP DI ABU DHABI",
-            'Stati Uniti': "GP DEGLI STATI UNITI"
+            'Stati Uniti': "GP DEGLI STATI UNITI",
+            'Monaco': "GP DI MONACO"
         };
         return special[country] || `GP ${country.toUpperCase()}`;
     }
 
     function activeRace(now){
-        // Considera LIVE le 3 ore successive all'orario ufficiale.
-        for (const race of seasonSchedule){
-            if (race.postponed) return {race, live:false, target:null};
-            const start = new Date(race.iso);
-            const end = new Date(start.getTime() + 3*60*60*1000);
-            if (now >= start && now <= end) return {race, live:true, target:start};
-            if (now < start) return {race, live:false, target:start};
-        }
-        return null;
+        const next=cal.next(now.getTime());
+        if(next){const race=seasonSchedule.find(r=>r.round===next.round);return {race,live:now.getTime()>=next.time,target:new Date(next.time),date:next.date};}
+        const race=seasonSchedule.find(r=>!cal.get(r.round));
+        return race?{race,live:false,target:null,date:null}:null;
     }
 
     function update(){
@@ -4163,25 +4211,25 @@ else if (videoUrl) {
             return;
         }
 
-        const {race, live, target} = current;
-        if (race.postponed) {
+        const {race, live, target, date} = current;
+        const clock=document.querySelector('.next-race-meta strong'), countdown=document.querySelector('.next-race-countdown'), liveClock=document.querySelector('.live-schedule p:nth-child(2)');
+        if (!date) {
             card?.classList.remove('next-race-live');
             const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
-            put('nextRaceKicker','COMUNICATO UFFICIALE');put('nextRaceRound','ROUND 8');put('nextRaceName','GP DI MONACO RINVIATO');put('nextRaceLocation','MONTE CARLO • MONACO');put('nextRaceDate','Nuova data da destinarsi');
-            document.querySelector('.next-race-meta strong').hidden=true;
-            document.querySelector('.next-race-countdown').style.display='none';
-            put('liveStatusText','DIRETTA RINVIATA');put('liveRaceTitle','Round 8 — GP di Monaco');put('liveRaceDescription','La gara e la diretta sono rinviate. La nuova data sarà comunicata ufficialmente.');put('liveRaceDate','Da destinarsi');
-            document.querySelector('.live-schedule p:nth-child(2)').hidden=true;
+            put('nextRaceKicker','COMUNICATO UFFICIALE');put('nextRaceRound','ROUND '+race.round);put('nextRaceName',gpTitle(race.country)+' RINVIATO');put('nextRaceLocation',(race.circuit+' • '+race.country).toUpperCase());put('nextRaceDate','Nuova data da destinarsi');
+            if(clock)clock.hidden=true;if(countdown)countdown.style.display='none';
+            put('liveStatusText','DIRETTA RINVIATA');put('liveRaceTitle','Round '+race.round+' — GP '+race.country);put('liveRaceDescription','La data del Gran Premio è da destinarsi.');put('liveRaceDate','Da destinarsi');
+            if(liveClock)liveClock.hidden=true;
             return;
         }
-        const raceDate = new Date(race.iso);
+        if(clock)clock.hidden=false;if(countdown)countdown.style.display='';if(liveClock)liveClock.hidden=false;
         if(card) card.classList.toggle('next-race-live', live);
         document.getElementById('nextRaceKicker').innerHTML = live ? '<i class="fas fa-circle"></i> LIVE NOW' : '<i class="fas fa-stopwatch"></i> NEXT RACE';
         document.getElementById('nextRaceRound').textContent = `ROUND ${race.round}`;
         document.getElementById('nextRaceName').textContent = gpTitle(race.country);
         const loc = document.getElementById('nextRaceLocation');
         if(loc) loc.textContent = `${race.circuit} • ${race.country}`.toUpperCase();
-        document.getElementById('nextRaceDate').textContent = prettyDate(raceDate);
+        document.getElementById('nextRaceDate').textContent = cal.format(date);
 
         const diff = Math.max(0, target-now);
         const days = Math.floor(diff/86400000);
@@ -4199,11 +4247,12 @@ else if (videoUrl) {
         const liveDate = document.getElementById('liveRaceDate');
         if(liveStatus) liveStatus.textContent = live ? 'DIRETTA IN CORSO' : 'PROSSIMA DIRETTA';
         if(liveTitle) liveTitle.textContent = `Round ${race.round} — GP ${race.country}`;
-        if(liveDesc) liveDesc.textContent = live ? `La gara è in corso su ${race.circuit}. Seguila in diretta sul canale Twitch GRCC.` : `Prossimo appuntamento su ${race.circuit}. Diretta ufficiale GRCC venerdì alle ore 21:45.`;
-        if(liveDate) liveDate.textContent = prettyDate(raceDate);
+        if(liveDesc) liveDesc.textContent = live ? `La gara è in corso su ${race.circuit}. Seguila in diretta sul canale Twitch GRCC.` : `Prossimo appuntamento su ${race.circuit}. Diretta ufficiale GRCC ${cal.weekday(date)} alle ore 21:45 (ora italiana).`;
+        if(liveDate) liveDate.textContent = cal.format(date);
     }
 
     document.addEventListener('DOMContentLoaded', update);
+    window.addEventListener('grcc-public-schedule',update);
     setInterval(update,1000);
 })();
 </script>
@@ -4326,22 +4375,16 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 </script>
 
-<script>document.addEventListener('DOMContentLoaded',()=>{function sync(){let t=id=>document.getElementById(id)?.textContent?.trim()||'';let r=t('nextRaceRound'),n=t('nextRaceName'),d=t('nextRaceDate'),l=t('nextRaceLocation');if(r||n)document.getElementById('rwcTitle').textContent=[r,n].filter(Boolean).join(' — ');if(d)document.getElementById('rwcDate').textContent=d;if(l)document.getElementById('rwcCircuit').textContent=l.split('•')[0].trim()}sync();setTimeout(sync,1000);setTimeout(sync,2500)});</script>
+<script>document.addEventListener('DOMContentLoaded',()=>{function sync(){let t=id=>document.getElementById(id)?.textContent?.trim()||'';let r=t('nextRaceRound'),n=t('nextRaceName'),d=t('nextRaceDate'),l=t('nextRaceLocation');if(r||n)document.getElementById('rwcTitle').textContent=[r,n].filter(Boolean).join(' — ');if(d)document.getElementById('rwcDate').textContent=d;if(l)document.getElementById('rwcCircuit').textContent=l.split('•')[0].trim()}sync();setInterval(sync,2000);window.addEventListener('grcc-public-schedule',sync)});</script>
 <script>
 (function(){
-  const raceDates=[
-    '2026-10-23','2026-10-30','2026-11-06','2026-11-13','2026-11-20','2026-11-27',
-    '2026-12-04','2026-12-11','2026-12-18','2027-01-08','2027-01-15','2027-01-22',
-    '2027-01-29','2027-02-05','2027-02-12','2027-02-19','2027-02-26','2027-03-05',
-    '2027-03-12','2027-03-26','2027-04-02','2027-04-09','2027-04-16','2027-04-23'
-  ];
   function updateCompletedRaces(){
-    const now=new Date();
-    const completed=raceDates.filter(d=>now>new Date(d+'T23:59:59')).length;
     const el=document.getElementById('completedRacesStat');
-    if(el) el.textContent=completed+'/24';
+    if(el) el.textContent=window.GRCCPublicCalendar.completedCount()+'/24';
   }
   document.addEventListener('DOMContentLoaded',updateCompletedRaces);
+  window.addEventListener('grcc-public-schedule',updateCompletedRaces);
+  setInterval(updateCompletedRaces,60000);
 })();
 </script>
 <script>
@@ -4369,58 +4412,40 @@ document.addEventListener('DOMContentLoaded', function(){
 /* GRCC: calendario e popup sempre sincronizzati con la data italiana.
    I vincitori vengono mostrati solo quando sono stati inseriti nei dati. */
 (function(){
-  const months = {gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
-  function raceTimestamp(race){
-    const m = String(race.date).match(/(\d{1,2})\s+(\S+)\s+(\d{4})/);
-    if (!m || months[m[2].toLowerCase()] === undefined) return NaN;
-    // Orario del GP 21:45, fuso orario italiano; il cambio ora legale
-    // viene gestito automaticamente dal browser se impostato su Europe/Rome.
-    return new Date(+m[3],months[m[2].toLowerCase()],+m[1],21,45).getTime();
-  }
   function syncCalendar(){
     if (typeof championshipRaces === 'undefined') return;
-    const now = Date.now();
-    const ordered = championshipRaces.slice().sort((a,b)=>raceTimestamp(a)-raceTimestamp(b));
-    const upcoming = ordered.find(r => now < raceTimestamp(r)+3*60*60*1000);
+    const cal=window.GRCCPublicCalendar, current=cal.next();
     championshipRaces.forEach(r=>{
-      const ts=raceTimestamp(r);
-      if(!Number.isFinite(ts)) return;
-      r.status = upcoming === r ? 'next' : (now >= ts+3*60*60*1000 ? 'completed' : 'future');
+      r.date=cal.format(cal.get(r.round));
+      r.status=cal.status(r.round);
     });
     if (typeof createChampionshipMapMarkers === 'function') createChampionshipMapMarkers();
-    const label = document.getElementById('rwc-status-label');
-    if(label) label.textContent = championshipRaces.some(r=>r.status==='postponed') ? 'Rinviato' : (upcoming ? 'Prossima gara' : 'Stagione conclusa');
+    const label=document.getElementById('rwc-status-label');
+    if(label)label.textContent=current?(Date.now()>=current.time?'Gara in corso':'Prossima gara'):(championshipRaces.some(r=>r.status==='postponed')?'Rinviato':'Stagione conclusa');
   }
   document.addEventListener('DOMContentLoaded',syncCalendar);
-  // Aggiorna automaticamente anche quando il sito resta aperto.
-  setInterval(syncCalendar,60*1000);
+  window.addEventListener('grcc-public-schedule',syncCalendar);
+  setInterval(syncCalendar,60000);
 })();
 </script>
 
 <script>
 /* GRCC calendario: unica logica per stato e popup, aggiornata automaticamente. */
 (function(){
-  const months={gennaio:0,febbraio:1,marzo:2,aprile:3,maggio:4,giugno:5,luglio:6,agosto:7,settembre:8,ottobre:9,novembre:10,dicembre:11};
   const popupByRound={1:'showAustraliaResults',2:'showCinaResults',3:'showGiapponeResults',4:'showBahrainResults',5:'showJeddahResults',6:'showMiamiResults',7:'showCanadaResults'};
-  function timestamp(card){
-    const date=card.querySelector('.race-date')?.textContent||'';
-    const m=date.match(/(\d{1,2})\s+(\w+)\s+(\d{4})/i);
-    if(!m||months[m[2].toLowerCase()]===undefined)return NaN;
-    return new Date(+m[3],months[m[2].toLowerCase()],+m[1],21,45).getTime();
-  }
   function refresh(){
     const cards=[...document.querySelectorAll('.calendar-section .calendar-grid .race-card')];
-    const now=Date.now(),endDelay=3*60*60*1000;
-    const upcoming=cards.find(card=>Number.isFinite(timestamp(card))&&now<timestamp(card)+endDelay);
+    const cal=window.GRCCPublicCalendar, now=Date.now();
     cards.forEach((card,index)=>{
       const round=Number(card.querySelector('.race-round')?.textContent.match(/\d+/)?.[0])||index+1;
-      if(round===8){card.classList.remove('completed','upcoming');const badge=card.querySelector('.race-status');if(badge){badge.classList.remove('hidden');badge.textContent='RINVIATO';badge.style.background='#a64000';}card.onclick=null;return;}
-      const past=Number.isFinite(timestamp(card))&&now>=timestamp(card)+endDelay;
-      const isNext=card===upcoming;
+      const date=cal.get(round), state=cal.status(round,now);
+      const text=card.querySelector('.race-date');
+      if(text)text.innerHTML='<i class="far fa-calendar-alt"></i> '+(date?cal.format(date)+' - Ore 21:45':'RINVIATO — Nuova data da destinarsi');
+      const past=state==='completed',isNext=state==='next',postponed=state==='postponed';
       card.classList.toggle('completed',past);
       card.classList.toggle('upcoming',isNext);
       const status=card.querySelector('.race-status');
-      if(status){status.classList.toggle('hidden',!past&&!isNext);status.textContent=past?(popupByRound[round]?'Risultati ›':'Gara disputata'):(isNext?'Prossima Gara':'');}
+      if(status){status.classList.toggle('hidden',!past&&!isNext&&!postponed);status.textContent=postponed?'RINVIATO':past?(popupByRound[round]?'Risultati ›':'Gara disputata'):(isNext?'Prossima Gara':'');status.style.background=postponed?'#a64000':'';}
       const handler=past?popupByRound[round]:null;
       if(handler&&typeof window[handler]==='function'){
         card.setAttribute('role','button');card.setAttribute('tabindex','0');
@@ -4434,8 +4459,9 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
   document.addEventListener('DOMContentLoaded',refresh);
+  window.addEventListener('grcc-public-schedule',refresh);
   setInterval(refresh,60000);
 })();
 </script>
-<dialog id="monacoNotice" style="background:#171717;color:white;border:2px solid #e10600;border-radius:16px;padding:26px;width:min(90vw,460px);text-align:center;box-sizing:border-box"><p style="color:#ff6969;font-weight:bold">GRCC F1 ESPORTS · COMUNICATO UFFICIALE</p><h2>GP DI MONACO RINVIATO</h2><p>Il Round 8 previsto per l’11 dicembre non si disputerà nella data prevista.</p><p><strong>Nuova data da destinarsi.</strong></p><button style="background:#e10600;color:white;border:0;border-radius:8px;padding:12px 24px;cursor:pointer" onclick="this.closest('dialog').close()">CHIUDI</button></dialog><style>#monacoNotice::backdrop{background:rgba(0,0,0,.8)}</style><script>document.addEventListener('DOMContentLoaded',()=>{const d=document.getElementById('monacoNotice');try{if(sessionStorage.getItem('monacoNotice2026'))return;sessionStorage.setItem('monacoNotice2026','1');}catch(e){}if(d.showModal)d.showModal();});</script></body>
+<dialog id="monacoNotice" style="background:#171717;color:white;border:2px solid #e10600;border-radius:16px;padding:26px;width:min(90vw,460px);text-align:center;box-sizing:border-box"><p style="color:#ff6969;font-weight:bold">GRCC F1 ESPORTS · COMUNICATO UFFICIALE</p><h2>GP DI MONACO · NUOVA DATA</h2><p>Il Round 8 sarà recuperato martedì 29 dicembre 2026 alle ore 21:45.</p><p><strong>Conferma la presenza entro lunedì 28 dicembre alle 19:00.</strong></p><button style="background:#e10600;color:white;border:0;border-radius:8px;padding:12px 24px;cursor:pointer" onclick="this.closest('dialog').close()">CHIUDI</button></dialog><style>#monacoNotice::backdrop{background:rgba(0,0,0,.8)}</style><script>document.addEventListener('DOMContentLoaded',async()=>{const cal=window.GRCCPublicCalendar;await cal.refresh();if(cal.get(8)!=='2026-12-29'||Date.now()>=cal.start(cal.get(8)))return;const d=document.getElementById('monacoNotice');try{if(sessionStorage.getItem('monacoRecupero20261229'))return;sessionStorage.setItem('monacoRecupero20261229','1');}catch(e){}if(d.showModal)d.showModal();});</script></body>
 </html>
